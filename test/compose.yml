@@ -1,0 +1,29 @@
+name: files-backup-e2e
+
+services:
+  s3:
+    image: adobe/s3mock:5.2.3
+    environment:
+      - COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=backups
+
+  backup:
+    image: ${BKP_E2E_IMAGE:-files-backup:e2e}
+    depends_on:
+      s3:
+        condition: service_started
+    environment:
+      - BKP_NAME=files
+      - BKP_FILES_DIR=/data/files
+      - BKP_S3_BUCKET=backups
+      - BKP_S3_PREFIX=e2e
+      - BKP_S3_ENDPOINT=http://s3:9090
+      - BKP_CRON_ENABLED=0
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_EC2_METADATA_DISABLED=true
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    volumes:
+      - files:/data/files
+
+volumes:
+  files:
