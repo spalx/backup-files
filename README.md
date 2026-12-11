@@ -14,4 +14,4 @@ The storage, encryption, schedule and retention settings have the same names and
   the backup comes back with its owner and permissions; files added since stay. Stop whatever writes to the
   directory first.
 
-`test/e2e.sh` runs the image against a fake S3. `./publish.sh <version>` publishes `ghcr.io/spalx/backup-files`.
+`test/e2e.sh` runs the image against a fake S3. `./publish.sh <version>` publishes `ghcr.io/spalx/files-backup`.

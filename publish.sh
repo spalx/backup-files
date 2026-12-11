@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Builds and pushes ghcr.io/spalx/backup-files:<version> for linux/amd64 and linux/arm64, then tags the commit.
+# Builds and pushes ghcr.io/spalx/files-backup:<version> for linux/amd64 and linux/arm64, then tags the commit.
 #
 #   ./publish.sh 1.0
 set -euo pipefail
 
-IMAGE="ghcr.io/spalx/backup-files"
+IMAGE="ghcr.io/spalx/files-backup"
 PLATFORMS="linux/amd64,linux/arm64"
-BUILDER="backup-files"
+BUILDER="files-backup"
 
 fail() {
   echo "publish.sh: $1" >&2
