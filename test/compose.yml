@@ -1,4 +1,4 @@
-name: files-backup-e2e
+name: backup-files-e2e
 
 services:
   s3:
@@ -7,7 +7,7 @@ services:
       - COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=backups
 
   backup:
-    image: ${BKP_E2E_IMAGE:-files-backup:e2e}
+    image: ${BKP_E2E_IMAGE:-backup-files:e2e}
     depends_on:
       s3:
         condition: service_started

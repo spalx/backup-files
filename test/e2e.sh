@@ -2,7 +2,7 @@
 # Backs up a directory to a fake S3 with the image, restores from it, and checks encryption and retention.
 #
 #   test/e2e.sh                                                 builds and tests this checkout
-#   BKP_E2E_IMAGE=ghcr.io/spalx/files-backup:1.0 test/e2e.sh    tests a published image
+#   BKP_E2E_IMAGE=ghcr.io/spalx/backup-files:1.1 test/e2e.sh    tests a published image
 set -uo pipefail
 
 cd "$(dirname "$0")"
@@ -38,7 +38,7 @@ sidecar() {
 # starts [KEY=VALUE ...]: starts the container with its own entrypoint and the schedule on.
 # Prints "running" if it is still up after a few seconds, otherwise "exited:<code>".
 starts() {
-  local envs=(-e BKP_CRON_ENABLED=1) name="files-backup-e2e-start-$RANDOM"
+  local envs=(-e BKP_CRON_ENABLED=1) name="backup-files-e2e-start-$RANDOM"
   for e in "$@"; do envs+=(-e "$e"); done
   "${COMPOSE[@]}" run -d --no-deps --name "$name" "${envs[@]}" backup >/dev/null 2>&1
   sleep 4
@@ -77,7 +77,7 @@ LAST_START_LOG=$(mktemp)
 OUT=$(mktemp)
 
 if [ -z "${BKP_E2E_IMAGE:-}" ]; then
-  docker build -q -t files-backup:e2e .. >/dev/null || {
+  docker build -q -t backup-files:e2e .. >/dev/null || {
     echo "image build failed"
     exit 1
   }
