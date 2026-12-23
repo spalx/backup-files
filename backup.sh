@@ -14,20 +14,27 @@ log() {
   echo "[$(date)] $1"
 }
 
-retry() {
-  n=0
-  until [ "$n" -ge 5 ]
-  do
-    "$@" && break
-    n=$((n+1))
-    log "Retry $n..."
-    sleep 5
-  done
+# Retries a failing command up to 5 times, waiting BKP_RETRY_FIRST_WAIT seconds (30 by default) before the first retry
+# and twice as long before each next one: about 15 minutes in all, so a network blip or a storage outage of a few
+# minutes doesn't cost a whole run.
+RETRY_FIRST_WAIT="${BKP_RETRY_FIRST_WAIT:-30}"
+if ! [[ "$RETRY_FIRST_WAIT" =~ ^[0-9]+$ ]]; then
+  log "BKP_RETRY_FIRST_WAIT must be a whole number of seconds"
+  exit 1
+fi
 
-  if [ "$n" -ge 5 ]; then
-    log "Command failed after retries"
-    exit 1
-  fi
+retry() {
+  local n=0 wait="$RETRY_FIRST_WAIT"
+  until "$@"; do
+    n=$((n+1))
+    if [ "$n" -gt 5 ]; then
+      log "Command failed after retries"
+      exit 1
+    fi
+    log "Retry $n of 5 in ${wait}s..."
+    sleep "$wait"
+    wait=$((wait*2))
+  done
 }
 
 check_encryption || exit 1
