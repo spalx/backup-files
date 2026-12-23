@@ -169,13 +169,28 @@ else
   fail "a backup run with a malformed key fails and uploads nothing" "rc=$RC objects=$(objects)"
 fi
 
-sidecar "BKP_ENCRYPTION_RECIPIENT=$RECIPIENT" BKP_S3_ENDPOINT=http://s3:1 -- \
+sidecar "BKP_ENCRYPTION_RECIPIENT=$RECIPIENT" BKP_S3_ENDPOINT=http://s3:1 BKP_RETRY_FIRST_WAIT=1 -- \
   '/app/backup.sh; rc=$?; [ ! -e /tmp/backup ] && echo NO_FILES_LEFT; exit $rc' >"$OUT" 2>&1
 RC=$?
 if [ "$RC" -ne 0 ] && grep -q "Uploading backup" "$OUT" && grep -q NO_FILES_LEFT "$OUT"; then
   pass "a backup run whose upload fails leaves no archive in the container"
 else
   fail "a backup run whose upload fails leaves no archive in the container" "rc=$RC"
+fi
+WAITS="$(grep -oE 'Retry [0-9] of 5 in [0-9]+s' "$OUT" | tr '\n' ',')"
+if [ "$WAITS" = "Retry 1 of 5 in 1s,Retry 2 of 5 in 2s,Retry 3 of 5 in 4s,Retry 4 of 5 in 8s,Retry 5 of 5 in 16s," ]; then
+  pass "a failing upload is retried 5 times, each wait twice the one before"
+else
+  fail "a failing upload is retried 5 times, each wait twice the one before" "got: $WAITS"
+fi
+
+empty_bucket
+sidecar "BKP_ENCRYPTION_RECIPIENT=$RECIPIENT" BKP_RETRY_FIRST_WAIT=soon -- '/app/backup.sh' >"$OUT" 2>&1
+RC=$?
+if [ "$RC" -ne 0 ] && grep -q "BKP_RETRY_FIRST_WAIT must be a whole number" "$OUT" && [ -z "$(objects)" ]; then
+  pass "a backup run with a malformed BKP_RETRY_FIRST_WAIT fails and uploads nothing"
+else
+  fail "a backup run with a malformed BKP_RETRY_FIRST_WAIT fails and uploads nothing" "rc=$RC objects=$(objects)"
 fi
 
 # --- Retention ----------------------------------------------------------------------------
